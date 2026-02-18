@@ -1,0 +1,34 @@
+{
+  "id": "1",
+  "label": "Production Delay",
+  "childrens": [
+    {
+      "id": "2",
+      "label": "Machine Stopped",
+      "childrens": [
+        {
+          "id": "3",
+          "label": "Overheated Motor"
+        },
+        {
+          "id": "4",
+          "label": "Cooling Fan Failed"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "label": "Overheated Motor",
+      "childrens": [
+        {
+          "id": "3",
+          "label": "No Preventive Maintenance"
+        },
+        {
+          "id": "4",
+          "label": "Cooling Fan Failed"
+        }
+      ]
+    }
+  ]
+}

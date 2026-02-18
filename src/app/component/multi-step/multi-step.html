@@ -1,0 +1,455 @@
+<div class="container">
+  <div class="container mt-4">
+    <h2 class="text-center mb-4">Multi Step Reactive Form</h2>
+
+    <!-- STEP NAV -->
+    <ul class="nav nav-pills mb-3">
+      <li class="nav-item">
+        <button class="nav-link" [class.active]="currentStep === 1">Step 1</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" [class.active]="currentStep === 2">Step 2</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" [class.active]="currentStep === 3">Step 3</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" [class.active]="currentStep === 4">Step 4</button>
+      </li>
+    </ul>
+
+    <form [formGroup]="form">
+      @if (currentStep === 1) {
+        <div formGroupName="step1" class="card p-4">
+          <h4 class="mb-3">Problem Definition</h4>
+          <div class="row">
+            <div class="col-lg-4 mb-3">
+              <label>Problem Title</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="problemTitle"
+                [class.is-invalid]="
+                  form.get('step1.problemTitle')?.invalid && form.get('step1.problemTitle')?.touched
+                "
+              />
+              @if (form.get(['step1', 'problemTitle'])?.touched) {
+                @if (form.get(['step1', 'problemTitle'])?.hasError('required')) {
+                  <div class="text-danger">Problem Title is required.</div>
+                }
+
+                @if (form.get(['step1', 'problemTitle'])?.hasError('minlength')) {
+                  <div class="text-danger">Minimum 5 characters required.</div>
+                }
+
+                @if (form.get(['step1', 'problemTitle'])?.hasError('maxlength')) {
+                  <div class="text-danger">Maximum 100 characters allowed.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label>Problem Description</label>
+              <textarea
+                class="form-control"
+                formControlName="problemDescription"
+                [class.is-invalid]="
+                  form.get('step1.problemDescription')?.invalid &&
+                  form.get('step1.problemDescription')?.touched
+                "
+              >
+              </textarea>
+              @if (form.get('step1.problemDescription')?.touched) {
+                @if (form.get('step1.problemDescription')?.errors?.['required']) {
+                  <div class="text-danger">Problem Description is required.</div>
+                }
+                @if (form.get('step1.problemDescription')?.errors?.['minlength']) {
+                  <div class="text-danger">Minimum 20 characters required.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label>Category</label>
+              <select
+                class="form-select"
+                formControlName="category"
+                [class.is-invalid]="
+                  form.get('step1.category')?.invalid && form.get('step1.category')?.touched
+                "
+              >
+                <option value="">Select</option>
+                @for (cat of categories; track cat) {
+                  <option [value]="cat">{{ cat }}</option>
+                }
+              </select>
+              @if (form.get('step1.category')?.touched) {
+                @if (form.get('step1.category')?.errors?.['required']) {
+                  <div class="text-danger">Category is required.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label>Reported Date</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="reportedDate"
+                [class.is-invalid]="
+                  form.get('step1.reportedDate')?.invalid && form.get('step1.reportedDate')?.touched
+                "
+              />
+              @if (form.get('step1.reportedDate')?.touched) {
+                @if (form.get('step1.reportedDate')?.errors?.['required']) {
+                  <div class="text-danger">Reported Date is required.</div>
+                }
+                @if (form.get('step1.reportedDate')?.errors?.['futureDate']) {
+                  <div class="text-danger">Cannot be future date.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label>Location</label>
+              <input
+                list="locationList"
+                class="form-control"
+                formControlName="location"
+                [class.is-invalid]="
+                  form.get('step1.location')?.invalid && form.get('step1.location')?.touched
+                "
+              />
+
+              <datalist id="locationList">
+                @for (loc of locations; track loc) {
+                  <option [value]="loc"></option>
+                }
+              </datalist>
+              @if (form.get('step1.location')?.touched) {
+                @if (form.get('step1.location')?.errors?.['required']) {
+                  <div class="text-danger">Location is required.</div>
+                }
+                @if (form.get('step1.location')?.errors?.['mustMatch']) {
+                  <div class="text-danger">Please select a valid location from the list.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 d-flex align-items-center">
+              <button type="button" class="btn btn-warning me-2" (click)="saveDraft()">
+                Draft
+              </button>
+              <button type="button" class="btn btn-primary" (click)="next()">Next</button>
+            </div>
+          </div>
+        </div>
+      }
+      @if (currentStep === 2) {
+        <div formGroupName="step2" class="card p-4">
+          <h4 class="mb-3">Root Cause Analysis</h4>
+          <div class="row">
+            <div class="col-lg-4 mb-3">
+              <input
+                class="form-control mb-2"
+                formControlName="why1"
+                placeholder="Why 1"
+                [class.is-invalid]="
+                  form.get('step2.why1')?.invalid && form.get('step2.why1')?.touched
+                "
+              />
+              @if (form.get('step2.why1')?.touched) {
+                @if (form.get(['step2', 'why1'])?.hasError('required')) {
+                  <div class="text-danger">Why 1 is required.</div>
+                }
+
+                @if (form.get('step2')?.hasError('duplicateWhy')) {
+                  <div class="text-danger">Duplicate values are not allowed.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <input
+                class="form-control mb-2"
+                formControlName="why2"
+                placeholder="Why 2"
+                [class.is-invalid]="
+                  form.get('step2.why2')?.invalid && form.get('step2.why2')?.touched
+                "
+              />
+              @if (form.get('step2.why2')?.touched) {
+                @if (form.get(['step2', 'why2'])?.hasError('required')) {
+                  <div class="text-danger">Why 2 is required.</div>
+                }
+                @if (form.get('step2')?.hasError('duplicateWhy')) {
+                  <div class="text-danger">Duplicate values are not allowed.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <input
+                class="form-control mb-2"
+                formControlName="why3"
+                placeholder="Why 3"
+                [class.is-invalid]="
+                  form.get('step2.why3')?.invalid && form.get('step2.why3')?.touched
+                "
+              />
+              @if (form.get('step2.why3')?.touched) {
+                @if (form.get(['step2', 'why3'])?.hasError('required')) {
+                  <div class="text-danger">Why 3 is required.</div>
+                }
+                @if (form.get('step2')?.hasError('duplicateWhy')) {
+                  <div class="text-danger">Duplicate values are not allowed.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label class="form-label">Investigation Date </label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="investigationDate"
+                [class.is-invalid]="
+                  form.get('step2.investigationDate')?.invalid &&
+                  form.get('step2.investigationDate')?.touched
+                "
+              />
+              @if (form.get('step2.investigationDate')?.touched) {
+                @if (form.get('step2.investigationDate')?.errors?.['required']) {
+                  <div class="text-danger">Investigation Date required.</div>
+                }
+                @if (form.get('step2.investigationDate')?.errors?.['beforeReported']) {
+                  <div class="text-danger">Must be >= Reported Date</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label class="form-label">Investigator</label>
+              <input
+                list="investigatorList"
+                class="form-control"
+                formControlName="investigator"
+                [class.is-invalid]="
+                  form.get('step2.investigator')?.invalid && form.get('step2.investigator')?.touched
+                "
+              />
+              <datalist id="investigatorList">
+                @for (p of investigators; track p) {
+                  <option [value]="p"></option>
+                }
+              </datalist>
+              @if (form.get('step2.investigator')?.touched) {
+                @if (form.get('step2.investigator')?.errors?.['required']) {
+                  <div class="text-danger">Investigator is required.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 d-flex align-items-center">
+              <button type="button" class="btn btn-secondary me-2" (click)="previous()">
+                Back
+              </button>
+              <button type="button" class="btn btn-warning me-2" (click)="saveDraft()">
+                Draft
+              </button>
+              <button type="button" class="btn btn-primary" (click)="next()">Next</button>
+            </div>
+          </div>
+        </div>
+      }
+      @if (currentStep === 3) {
+        <div formGroupName="step3" class="card p-4">
+          <h4 class="mb-3">Corrective Action</h4>
+          <div class="row">
+            <div class="col-lg-4 mb-3">
+              <label class="form-label">Action Plan</label>
+              <textarea
+                class="form-control"
+                formControlName="actionPlan"
+                rows="3"
+                [class.is-invalid]="
+                  form.get('step3.actionPlan')?.invalid && form.get('step3.actionPlan')?.touched
+                "
+              >
+              </textarea>
+              @if (form.get('step3.actionPlan')?.touched) {
+                @if (form.get('step3.actionPlan')?.errors?.['required']) {
+                  <div class="text-danger">Action Plan is required.</div>
+                }
+                @if (form.get('step3.actionPlan')?.errors?.['minlength']) {
+                  <div class="text-danger">Minimum 15 characters required.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label class="form-label">Responsible Person</label>
+              <input
+                list="personList"
+                class="form-control"
+                formControlName="responsiblePerson"
+                [class.is-invalid]="
+                  form.get('step3.responsiblePerson')?.invalid &&
+                  form.get('step3.responsiblePerson')?.touched
+                "
+              />
+
+              <datalist id="personList">
+                @for (p of persons; track p) {
+                  <option [value]="p"></option>
+                }
+              </datalist>
+              @if (form.get('step3.responsiblePerson')?.touched) {
+                @if (form.get('step3.responsiblePerson')?.errors?.['required']) {
+                  <div class="text-danger">Responsible Person is required.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label class="form-label">Target Completion Date</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="targetDate"
+                [class.is-invalid]="
+                  form.get('step3.targetDate')?.invalid && form.get('step3.targetDate')?.touched
+                "
+              />
+              @if (form.get('step3.targetDate')?.touched) {
+                @if (form.get('step3.targetDate')?.errors?.['required']) {
+                  <div class="text-danger">Target Completion Date is required.</div>
+                }
+                @if (form.get('step3.targetDate')?.errors?.['notFuture']) {
+                  <div class="text-danger">Must be future date.</div>
+                }
+                @if (form.get('step3.targetDate')?.errors?.['invalidTarget']) {
+                  <div class="text-danger">Must be after Investigation Date.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 mb-3">
+              <label class="form-label">Budget Estimate</label>
+              <input
+                type="number"
+                class="form-control"
+                formControlName="budget"
+                [class.is-invalid]="
+                  form.get('step3.budget')?.invalid && form.get('step3.budget')?.touched
+                "
+              />
+              @if (form.get('step3')?.get('budget')?.touched) {
+                @if (form.get('step3')?.get('budget')?.errors?.['required']) {
+                  <div class="text-danger">Budget Estimate is required.</div>
+                }
+                @if (form.get('step3')?.get('budget')?.errors?.['notPositive']) {
+                  <div class="text-danger">Budget Estimate must be a positive number.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-4 d-flex align-items-center">
+              <button type="button" class="btn btn-secondary me-2" (click)="previous()">
+                Back
+              </button>
+              <button type="button" class="btn btn-warning me-2" (click)="saveDraft()">
+                Draft
+              </button>
+              <button type="button" class="btn btn-primary" (click)="next()">Next</button>
+            </div>
+          </div>
+        </div>
+      }
+      @if (currentStep === 4) {
+        <div formGroupName="step4" class="card p-4">
+          <h4 class="mb-3">Review & Approval</h4>
+          <div class="row">
+            <div class="col-lg-6 mb-3">
+              <label class="form-label">Reviewer</label>
+              <input
+                list="reviewerList"
+                class="form-control"
+                formControlName="reviewer"
+                [class.is-invalid]="
+                  form.get('step4.reviewer')?.invalid && form.get('step4.reviewer')?.touched
+                "
+              />
+              <datalist id="reviewerList">
+                @for (r of reviewers; track r) {
+                  <option [value]="r"></option>
+                }
+              </datalist>
+              @if (form.get('step4.reviewer')?.touched) {
+                @if (form.get('step4.reviewer')?.errors?.['required']) {
+                  <div class="text-danger">Reviewer is required.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-6 mb-3">
+              <label class="form-label">Review Date</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="reviewDate"
+                [class.is-invalid]="
+                  form.get('step4.reviewDate')?.invalid && form.get('step4.reviewDate')?.touched
+                "
+              />
+              @if (form.get('step4.reviewDate')?.touched) {
+                @if (form.get('step4.reviewDate')?.errors?.['required']) {
+                  <div class="text-danger">Review Date is required.</div>
+                }
+                @if (form.get('step4.reviewDate')?.errors?.['invalidReviewDate']) {
+                  <div class="text-danger">Must be after Target Completion Date.</div>
+                }
+              }
+            </div>
+            <div class="col-lg-6 mb-3">
+              <label class="form-label">Approval Status</label>
+              <div>
+                <input
+                  type="radio"
+                  value="Approve"
+                  formControlName="approvalStatus"
+                  [class.is-invalid]="
+                    form.get('step4.approvalStatus')?.invalid &&
+                    form.get('step4.approvalStatus')?.touched
+                  "
+                />
+                Approve
+
+                <input
+                  type="radio"
+                  value="Rejected"
+                  class="ms-3"
+                  formControlName="approvalStatus"
+                  [class.is-invalid]="
+                    form.get('step4.approvalStatus')?.invalid &&
+                    form.get('step4.approvalStatus')?.touched
+                  "
+                />
+                Reject
+              </div>
+
+              @if (form.get('step4.approvalStatus')?.touched) {
+                @if (form.get('step4.approvalStatus')?.errors?.['required']) {
+                  <div class="text-danger">Approval Status is required.</div>
+                }
+                @if (form.get('step4.approvalStatus')?.value === 'Rejected') {
+                  <div class="mb-3">
+                    <label class="form-label">Comments</label>
+                    <textarea class="form-control" formControlName="comments" rows="3"> </textarea>
+                  </div>
+                  @if (form.get('step4.comments')?.errors?.['required']) {
+                    <div class="text-danger">Comments are required.</div>
+                  }
+                }
+              }
+            </div>
+            <div class="col-lg-4 d-flex align-items-center">
+              <button type="button" class="btn btn-secondary me-2" (click)="previous()">
+                Back
+              </button>
+              <button type="button" class="btn btn-warning me-2" (click)="saveDraft()">
+                Draft
+              </button>
+              <button type="button" class="btn btn-success" (click)="submitFinal()">Submit</button>
+            </div>
+          </div>
+        </div>
+      }
+    </form>
+  </div>
+</div>
